@@ -1,0 +1,35 @@
+{
+ "main_model": "ensemble = mean of class probabilities of ft_resnet50+fa and probe_dinov2+fa",
+ "white_balance": "none",
+ "min_contrast": 18.0,
+ "max_grains_per_heap": 60,
+ "segmenter": "SAM ViT-B; long side 1024 px (heaps), 1536 px (single, mixed)",
+ "external_from_date": "20261127",
+ "excluded_sessions": [
+  "20261124_1132_np_dining-table_tube-light"
+ ],
+ "duplicates": "byte-identical photos dropped, first copy kept",
+ "reported_also": "all 10 single models (5 families, with and without field augmentation)",
+ "written": "2026-11-27 09:26:57 UTC",
+ "model_files": {
+  "models/ft_effnet_b0.pt": "9353211a23f106948f1e7845517e4182",
+  "models/ft_resnet50.pt": "b0e25cb1d9b596911fd57587f8101d89",
+  "models/grainnet.pt": "e348968f4ce1bc79b8d7822e0d7db2dd",
+  "models/multibranch.pt": "f5ef589fe3189ba1739a2cb51fe531fc",
+  "models/probe_dinov2.pt": "5aa4fa3191a9f339c8f7a3c260fda99d",
+  "models_fa/ft_effnet_b0.pt": "ddead6c929f0e53da17e7cc31cb2c168",
+  "models_fa/ft_resnet50.pt": "ce22836bee7b839dc57cb103dc3e051b",
+  "models_fa/grainnet.pt": "b54a83e710ba1923498ca96d85b3eb92",
+  "models_fa/multibranch.pt": "dff5af81f1eae26b78f951da8a73aed4",
+  "models_fa/probe_dinov2.pt": "a4b3af0d61df06f0a17fde4f3e3f58fc"
+ },
+ "sessions": {
+  "20261124_1457_session-1_kitchen_window-daylight": "test",
+  "20261124_1548_session-2_balcony_evening-mixed": "dev",
+  "20261124_1613_session-3_dining-table_ceiling-light": "dev",
+  "20261124_1804_session-4_other-room_tube-light": "test",
+  "20261125_0846_session-5_other-room_direct-sun": "dev",
+  "20261127_1314_np_terrace_direct-sun": "external",
+  "20261127_1346_np_bench_mix-of-window-and-led-light": "external"
+ }
+}

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --ink:#1d1b17; --mute:#6b665d; --bg:#f7f5f0; --card:#fff; --line:#e2ddd2; --acc:#7b2236; --ok:#1d7a4f; --warn:#b4560f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--acc); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:19px; font-weight:600; }
+  header p { margin:2px 0 0; font-size:13px; opacity:.85; }
+  main { padding:14px; max-width:620px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  h2 { font-size:17px; margin:0 0 8px; }
+  label { display:block; font-size:14px; color:var(--mute); margin:10px 0 4px; }
+  input, select { width:100%; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; }
+  button { font-size:16px; padding:12px 14px; border-radius:10px; border:0; background:var(--acc); color:#fff; min-height:46px; }
+  button.sec { background:#efe9df; color:var(--ink); }
+  button:disabled { opacity:.45; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .type { border-top:1px solid var(--line); padding:12px 0 4px; }
+  .type:first-of-type { border-top:0; padding-top:2px; }
+  .tname { font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .done { color:var(--ok); font-size:13px; font-weight:600; }
+  .count { font-variant-numeric: tabular-nums; }
+  .hint { font-size:13px; color:var(--mute); margin:6px 0 0; }
+  .grid5 { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; }
+  .grid5 label { margin:0 0 2px; font-size:12px; text-align:center; }
+  .grid5 input { text-align:center; padding:9px 4px; }
+  .q { font-size:13px; padding:6px 0; border-bottom:1px dashed var(--line); display:flex; justify-content:space-between; gap:8px; }
+  .q:last-child { border-bottom:0; }
+  .st-up { color:var(--warn); } .st-ok { color:var(--ok); } .st-err { color:#b3261e; }
+  .err { color:#b3261e; font-size:14px; margin-top:8px; min-height:1em; }
+  .hidden { display:none; }
+  .pill { display:inline-block; font-size:12px; background:#efe9df; border-radius:20px; padding:2px 9px; margin:2px 4px 0 0; }
+  a.link { color:var(--acc); font-size:14px; }
+  .warnbox { background:#fdf1e3; border:1px solid #f0c48e; color:#6b3a06; border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  .grid4 { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; }
+  .grid4 a, .grid4 button { display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:15px; padding:11px 8px; border-radius:10px; background:#efe9df; color:var(--ink); min-height:46px; border:0; }
+  .lowres { color:#b4560f; }
+  .topbar { display:flex; gap:8px; margin-bottom:12px; }
+  .topbar button { flex:1; font-size:14px; min-height:40px; padding:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grain photo collector</h1>
+  <p id="sub">Photos go straight to the project's Google Drive</p>
+</header>
+<main>
+  <div id="webview-warn" class="warnbox hidden"><b>Open this link in Chrome.</b> You are in an app's built-in browser (e.g. WhatsApp), which can give lower-quality photos. Tap ⋮ and choose "Open in Chrome".</div>
+  <div id="topbar" class="topbar hidden">
+    <button class="sec" id="b-share-open">Share access with a helper</button>
+    <button class="sec" id="b-switch">Change person</button>
+  </div>
+  <section id="s-share" class="card hidden">
+    <h2>Share access with a helper</h2>
+    <p class="hint" style="margin-top:0">Sends the link and the access code so someone can collect photos on their own phone.</p>
+    <div class="grid4" style="margin-top:10px">
+      <a id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="sh-sms" href="#" target="_blank" rel="noopener">SMS</a>
+      <a id="sh-mail" href="#" target="_blank" rel="noopener">Email</a>
+      <button id="sh-copy" type="button">Copy message</button>
+    </div>
+    <textarea id="sh-text" readonly style="width:100%;margin-top:10px;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:9px;min-height:110px"></textarea>
+    <p class="hint" id="sh-note"></p>
+    <div style="margin-top:8px"><button class="sec" id="b-share-close" style="width:100%">Close</button></div>
+  </section>
+
+  <!-- 1. access code -->
+  <section id="s-code" class="card">
+    <h2>Enter access code</h2>
+    <input id="code" type="password" autocomplete="off" placeholder="code from the organiser">
+    <div style="margin-top:12px"><button id="b-code" style="width:100%">Continue</button></div>
+    <div class="err" id="e-code"></div>
+    <p class="hint" style="margin-top:10px"><a class="link" href="#" id="l-forgot">Forgot the code? Email it to me</a></p>
+    <div id="forgot" class="hidden">
+      <label for="femail">Your email (must be on the organiser's list)</label>
+      <input id="femail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+      <div style="margin-top:8px"><button id="b-forgot" class="sec" style="width:100%">Email me the code</button></div>
+      <p class="hint" id="m-forgot"></p>
+    </div>
+  </section>
+
+  <!-- 2. start a session -->
+  <section id="s-start" class="card hidden">
+    <h2>Start a session</h2>
+    <p class="hint">One session = one place, one light, one phone. Photograph <b>all five pulses</b> before you change anything.</p>
+    <label for="nick">Your nickname or initials</label>
+    <input id="nick" maxlength="20" placeholder="e.g. nk">
+    <label for="place">Place</label>
+    <select id="place">
+      <option value="">choose…</option><option>kitchen</option><option>dining-table</option><option>other-room</option>
+      <option>friends-home</option><option>grocery-shop</option><option>outdoors</option><option>balcony</option><option value="__other">other…</option>
+    </select>
+    <input id="place2" class="hidden" maxlength="30" placeholder="describe the place" style="margin-top:6px">
+    <label for="light">Light</label>
+    <select id="light">
+      <option value="">choose…</option><option>window-daylight</option><option>direct-sun</option><option>shade</option>
+      <option>ceiling-light</option><option>tube-light</option><option>evening-mixed</option><option>dim</option><option value="__other">other…</option>
+    </select>
+    <input id="light2" class="hidden" maxlength="30" placeholder="describe the light" style="margin-top:6px">
+    <label for="phone">Phone (optional, e.g. "oneplus 7t")</label>
+    <input id="phone" maxlength="40">
+    <label for="note">Note (optional)</label>
+    <input id="note" maxlength="200" placeholder="anything unusual">
+    <div style="margin-top:14px"><button id="b-start" style="width:100%">Start session</button></div>
+    <div class="err" id="e-start"></div>
+  </section>
+
+  <!-- 3. shooting -->
+  <section id="s-shoot" class="hidden">
+    <div class="card">
+      <h2>Session</h2>
+      <div id="sess-info"></div>
+      <p class="hint">Work through the pulses <b>in the order shown</b>. Vary distance (2–12 in), angle and how many grains. No flash, no filters, one pulse type per photo. Photos are uploaded at full camera resolution, unchanged; each one's size is shown below.</p>
+    </div>
+
+    <div class="card">
+      <h2>1–2. One pulse type per photo</h2>
+      <div id="types"></div>
+      <p class="hint"><b>Single grain:</b> one grain on a table, palm or plate (2 per type). <b>Many grains:</b> any number of one type: a few, a handful, a bowl, a sack (10 per type).</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Mixed pulses <span class="count" id="mix-count">0</span>/10–15</h2>
+      <p class="hint" style="margin-top:0">Count the grains of each type you put in, enter the counts, then shoot. At least two types. Mostly spread out, a few heaped.</p>
+      <div class="grid5" id="mixgrid"></div>
+      <div style="margin-top:10px"><button id="b-mix" style="width:100%">Take mixed photo</button></div>
+      <div class="err" id="e-mix"></div>
+    </div>
+
+    <div class="card">
+      <h2>Extras (a few each, optional)</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="sec" data-extra="other">Not one of the 5 <span class="count"></span></button>
+        <button class="sec" data-extra="distance_series">Same pile, 3 distances <span class="count"></span></button>
+      </div>
+      <div class="row" style="flex-wrap:wrap; margin-top:8px">
+        <button class="sec" data-extra="imperfect">Broken / damaged <span class="count"></span></button>
+        <button class="sec" data-extra="hard">Blurry / dim / backlit <span class="count"></span></button>
+      </div>
+      <p class="hint">"Not one of the 5": rice, masoor, urad, toor dal, peanuts, an empty bowl.</p>
+    </div>
+
+    <div class="card">
+      <h2>Uploads <span id="q-sum" class="hint"></span></h2>
+      <div id="lowres-warn" class="warnbox hidden" style="margin:6px 0 10px">Some photos are under 4 megapixels. In your camera app's settings, choose the <b>highest photo resolution</b> (not "small", "lite" or a data-saving mode), and open this link in Chrome rather than inside another app.</div>
+      <div id="queue"><p class="hint">Photos appear here as they upload. Keep this page open until each says "saved".</p></div>
+      <div style="margin-top:10px"><button id="b-retry" class="sec hidden" style="width:100%">Retry failed uploads</button></div>
+    </div>
+
+    <div class="card">
+      <button id="b-end" class="sec" style="width:100%">End session</button>
+      <p class="hint">Ending clears the counters on this phone. Photos already saved stay in Drive.</p>
+    </div>
+  </section>
+
+  <input id="cam" type="file" accept="image/*" capture="environment" class="hidden">
+  <input id="gal" type="file" accept="image/*" multiple class="hidden">
+</main>
+
+<script>
+{
+const TYPES = ['black_chickpeas', 'chickpeas', 'matki', 'moong', 'rajma'];
+const NAMES = { black_chickpeas: 'Black chickpea', chickpeas: 'Chickpea (kabuli)', matki: 'Matki', moong: 'Moong', rajma: 'Rajma' };
+const SHORT = { black_chickpeas: 'blk chick', chickpeas: 'chickpea', matki: 'matki', moong: 'moong', rajma: 'rajma' };
+const TARGET = { single: 2, many: 10 };
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('gpc_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('gpc_' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('gpc_' + k); } catch (e) {} }
+};
+let code = store.get('code', '');
+let S = store.get('session', null);       // {session, order, collector, place, light, counts:{}, mix:0, extras:{}}
+let pending = null;                       // meta for the next camera result
+const queue = [];                         // {id, file, meta, status, msg}
+let busy = false;
+
+function show(id) {
+  ['s-code', 's-start', 's-shoot'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  $('topbar').classList.toggle('hidden', id === 's-code');
+  $('s-share').classList.add('hidden');
+}
+function err(id, m) { $(id).textContent = m || ''; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ---------------- access code
+$('b-code').onclick = () => {
+  const c = $('code').value.trim();
+  if (!c) return err('e-code', 'Enter the code.');
+  $('b-code').disabled = true; err('e-code', '');
+  google.script.run.withSuccessHandler(ok => {
+    $('b-code').disabled = false;
+    if (!ok) return err('e-code', 'That code is not right.');
+    code = c; store.set('code', c); S ? openShoot() : show('s-start');
+  }).withFailureHandler(e => { $('b-code').disabled = false; err('e-code', e.message); }).checkCode(c);
+};
+
+$('l-forgot').onclick = ev => { ev.preventDefault(); $('forgot').classList.toggle('hidden'); };
+$('b-forgot').onclick = () => {
+  const e = $('femail').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $('m-forgot').textContent = 'Enter a valid email address.'; return; }
+  $('b-forgot').disabled = true; $('m-forgot').textContent = 'Sending…';
+  google.script.run.withSuccessHandler(msg => { $('b-forgot').disabled = false; $('m-forgot').textContent = msg; })
+    .withFailureHandler(er => { $('b-forgot').disabled = false; $('m-forgot').textContent = 'Could not send right now. Ask the organiser for the code.'; })
+    .emailCode(e);
+};
+
+// ---------------- start session
+['place', 'light'].forEach(k => $(k).onchange = () => $(k + '2').classList.toggle('hidden', $(k).value !== '__other'));
+const pick = k => $(k).value === '__other' ? $(k + '2').value.trim() : $(k).value;
+$('b-start').onclick = () => {
+  const info = { collector: $('nick').value.trim(), place: pick('place'), light: pick('light'), phone: $('phone').value.trim(), note: $('note').value.trim() };
+  if (!info.collector || !info.place || !info.light) return err('e-start', 'Please fill in nickname, place and light.');
+  $('b-start').disabled = true; err('e-start', '');
+  store.set('nick', info.collector);
+  google.script.run.withSuccessHandler(r => {
+    $('b-start').disabled = false;
+    S = { session: r.session, order: r.order, collector: info.collector, place: info.place, light: info.light, counts: {}, mix: 0, extras: {} };
+    store.set('session', S); openShoot();
+  }).withFailureHandler(e => { $('b-start').disabled = false; err('e-start', e.message); }).startSession(code, info);
+};
+
+// ---------------- shooting screen
+function openShoot() {
+  show('s-shoot');
+  $('sub').textContent = 'Session ' + S.session;
+  $('sess-info').innerHTML = '<span class="pill">' + esc(S.collector) + '</span><span class="pill">' + esc(S.place) + '</span><span class="pill">' + esc(S.light) + '</span>';
+  $('types').innerHTML = S.order.map((t, i) =>
+    '<div class="type" id="t-' + t + '"><div class="tname"><span>' + (i + 1) + '. ' + NAMES[t] + '</span><span class="done" id="d-' + t + '"></span></div>' +
+    '<div class="row"><button data-t="' + t + '" data-k="single">Single grain <span class="count" id="c-' + t + '-single"></span></button>' +
+    '<button data-t="' + t + '" data-k="many">Many grains <span class="count" id="c-' + t + '-many"></span></button></div>' +
+    '<p class="hint" style="margin:6px 0 0">From gallery: <a class="link" href="#" data-gal="' + t + '" data-k="single">single</a> · <a class="link" href="#" data-gal="' + t + '" data-k="many">many</a></p></div>').join('');
+  $('mixgrid').innerHTML = TYPES.map(t => '<div><label for="m-' + t + '">' + SHORT[t] + '</label><input id="m-' + t + '" type="number" min="0" max="999" inputmode="numeric" placeholder="0"></div>').join('');
+  document.querySelectorAll('#types button').forEach(b => b.onclick = () => shoot({ type: b.dataset.t, kind: b.dataset.k }));
+  document.querySelectorAll('#types a[data-gal]').forEach(a => a.onclick = ev => { ev.preventDefault(); pending = { type: a.dataset.gal, kind: a.dataset.k }; $('gal').value = ''; $('gal').click(); });
+  document.querySelectorAll('button[data-extra]').forEach(b => b.onclick = () => shoot({ extra: b.dataset.extra }));
+  refresh();
+}
+
+$('b-mix').onclick = () => {
+  const parts = TYPES.map(t => [t, parseInt($('m-' + t).value || '0', 10)]).filter(([, n]) => n > 0);
+  if (parts.length < 2) return err('e-mix', 'Enter counts for at least two types.');
+  err('e-mix', '');
+  shoot({ mixture: parts.map(([t, n]) => t + n).join('_') });
+};
+
+function shoot(meta) {
+  pending = meta; $('cam').value = ''; $('cam').click();
+}
+$('cam').onchange = () => addFiles($('cam').files);
+$('gal').onchange = () => addFiles($('gal').files);
+
+async function addFiles(files) {
+  if (!pending || !files || !files.length) return;
+  const p = pending; pending = null;
+  for (const f of Array.from(files)) {
+    const d = await measure(f);
+    const meta = Object.assign({ session: S.session, collector: S.collector, place: S.place, light: S.light, name: f.name,
+                                 mime: f.type || 'image/jpeg', width: d.w, height: d.h }, p);
+    queue.push({ id: queue.length + 1, file: f, meta, status: 'waiting', msg: '', mp: d.w * d.h / 1e6, mb: f.size / 1e6 });
+  }
+  drawQueue(); pump();
+}
+
+function pump() {
+  if (busy) return;
+  const job = queue.find(j => j.status === 'waiting');
+  if (!job) return;
+  busy = true; job.status = 'uploading'; drawQueue();
+  const rd = new FileReader();
+  rd.onload = () => {
+    const b64 = String(rd.result).split(',')[1];
+    google.script.run.withSuccessHandler(r => {
+      job.status = 'saved'; job.msg = r.path; busy = false; count(job.meta); drawQueue(); pump();
+    }).withFailureHandler(e => {
+      job.status = 'failed'; job.msg = e.message; busy = false; drawQueue(); pump();
+    }).uploadPhoto(code, job.meta, b64);
+  };
+  rd.onerror = () => { job.status = 'failed'; job.msg = 'could not read photo'; busy = false; drawQueue(); pump(); };
+  rd.readAsDataURL(job.file);
+}
+
+function count(m) {
+  if (m.extra) S.extras[m.extra] = (S.extras[m.extra] || 0) + 1;
+  else if (m.mixture) S.mix += 1;
+  else { const k = m.type + '-' + m.kind; S.counts[k] = (S.counts[k] || 0) + 1; }
+  store.set('session', S); refresh();
+}
+
+function refresh() {
+  TYPES.forEach(t => {
+    let all = true;
+    ['single', 'many'].forEach(k => {
+      const n = S.counts[t + '-' + k] || 0; const el = $('c-' + t + '-' + k);
+      if (el) el.textContent = '(' + n + '/' + TARGET[k] + ')';
+      if (n < TARGET[k]) all = false;
+    });
+    const d = $('d-' + t); if (d) d.textContent = all ? 'done ✓' : '';
+  });
+  $('mix-count').textContent = S.mix;
+  document.querySelectorAll('button[data-extra]').forEach(b => { const n = S.extras[b.dataset.extra] || 0; b.querySelector('.count').textContent = n ? '(' + n + ')' : ''; });
+}
+
+function drawQueue() {
+  const label = m => m.extra ? m.extra : m.mixture ? 'mixed ' + m.mixture : NAMES[m.type] + ' · ' + m.kind;
+  const cls = { waiting: 'st-up', uploading: 'st-up', saved: 'st-ok', failed: 'st-err' };
+  const txt = { waiting: 'waiting', uploading: 'uploading…', saved: 'saved ✓', failed: 'failed' };
+  const size = j => j.mp ? ' · ' + j.mp.toFixed(1) + ' MP' + (j.mp < 4 ? ' <span class="lowres">(low resolution)</span>' : '') : '';
+  const rows = queue.slice().reverse().slice(0, 40).map(j =>
+    '<div class="q"><span>#' + j.id + ' ' + esc(label(j.meta)) + size(j) + '</span><span class="' + cls[j.status] + '">' + txt[j.status] +
+    (j.status === 'failed' ? ': ' + esc(j.msg) : '') + '</span></div>').join('');
+  const low = queue.filter(j => j.mp && j.mp < 4).length;
+  $('lowres-warn').classList.toggle('hidden', !low);
+  $('queue').innerHTML = rows || '<p class="hint">No photos yet.</p>';
+  const ok = queue.filter(j => j.status === 'saved').length, left = queue.filter(j => j.status === 'waiting' || j.status === 'uploading').length;
+  const bad = queue.filter(j => j.status === 'failed').length;
+  $('q-sum').textContent = ok + ' saved' + (left ? ', ' + left + ' to go' : '') + (bad ? ', ' + bad + ' failed' : '');
+  $('b-retry').classList.toggle('hidden', !bad);
+}
+$('b-retry').onclick = () => { queue.forEach(j => { if (j.status === 'failed') j.status = 'waiting'; }); drawQueue(); pump(); };
+
+window.addEventListener('beforeunload', e => { if (queue.some(j => j.status === 'waiting' || j.status === 'uploading')) { e.preventDefault(); e.returnValue = ''; } });
+
+$('b-end').onclick = () => {
+  if (queue.some(j => j.status === 'waiting' || j.status === 'uploading')) { $('q-sum').textContent = 'Wait until all uploads say saved.'; return; }
+  store.del('session'); S = null; queue.length = 0; $('sub').textContent = 'Photos go straight to the project\'s Google Drive';
+  $('nick').value = store.get('nick', ''); show('s-start');
+};
+
+// ---------------- share access / change person
+let shareMsg = '';
+$('b-share-open').onclick = () => {
+  $('s-share').classList.remove('hidden'); $('sh-note').textContent = 'Preparing…';
+  google.script.run.withSuccessHandler(r => {
+    shareMsg = 'Grain photo collector\n1. Open this link in Chrome on your phone: ' + r.url +
+      '\n2. Enter the access code: ' + r.code +
+      '\n3. Start a session and follow the steps. Photos upload automatically. Thank you!';
+    $('sh-text').value = shareMsg;
+    const enc = encodeURIComponent(shareMsg);
+    $('sh-wa').href = 'https://wa.me/?text=' + enc;
+    $('sh-sms').href = 'sms:?body=' + enc;
+    $('sh-mail').href = 'mailto:?subject=' + encodeURIComponent('Grain photo collector: link and access code') + '&body=' + enc;
+    $('sh-note').textContent = 'Only send this to people you want to collect photos: anyone with the link and code can upload.';
+    $('s-share').scrollIntoView({ behavior: 'smooth' });
+  }).withFailureHandler(e => { $('sh-note').textContent = e.message; }).getShareInfo(code);
+};
+$('b-share-close').onclick = () => $('s-share').classList.add('hidden');
+$('sh-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(shareMsg); $('sh-note').textContent = 'Copied. Paste it into any message.'; }
+  catch (e) { $('sh-text').focus(); $('sh-text').select(); $('sh-note').textContent = 'Text selected: long-press and choose Copy.'; }
+};
+$('b-switch').onclick = () => {
+  if (queue.some(j => j.status === 'waiting' || j.status === 'uploading')) { alertLine('Wait until all uploads say saved.'); return; }
+  store.del('session'); store.del('code'); store.del('nick'); S = null; code = ''; queue.length = 0;
+  $('code').value = ''; $('nick').value = ''; $('sub').textContent = 'Photos go straight to the project\'s Google Drive';
+  drawQueue(); show('s-code');
+};
+function alertLine(m) { $('q-sum').textContent = m; }
+if (/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent)) $('webview-warn').classList.remove('hidden');
+
+// photo size check (the original file is always uploaded unchanged; this only measures it)
+async function measure(f) {
+  try {
+    if (window.createImageBitmap) { const b = await createImageBitmap(f); const r = { w: b.width, h: b.height }; b.close && b.close(); return r; }
+  } catch (e) {}
+  try {
+    return await new Promise(res => { const u = URL.createObjectURL(f); const im = new Image();
+      setTimeout(() => res({ w: 0, h: 0 }), 4000);
+      im.onload = () => { res({ w: im.naturalWidth, h: im.naturalHeight }); URL.revokeObjectURL(u); };
+      im.onerror = () => { res({ w: 0, h: 0 }); URL.revokeObjectURL(u); }; im.src = u; });
+  } catch (e) { return { w: 0, h: 0 }; }   // size unknown: the photo is still uploaded
+}
+
+// ---------------- boot
+$('nick').value = store.get('nick', '');
+if (code) { $('code').value = code; }
+show('s-code');
+}
+</script>
+</body>
+</html>

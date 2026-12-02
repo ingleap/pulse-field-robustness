@@ -1,0 +1,15 @@
+# Run in Google Colab (November 2026). Versions other than rembg were Colab's defaults at the time.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pillow
+opencv-python
+torch
+torchvision
+timm
+segment-anything
+rembg[cpu]==2.0.87
+onnxruntime
+imagehash
