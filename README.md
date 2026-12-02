@@ -1,4 +1,4 @@
-# Pulse classification: session confounds and field robustness
+# Effect of background and photographing conditions on pulse classification
 
 Code for: Ingle, A., Ingle, N. *Effect of background and photographing conditions on deep learning classification of five pulses.* (submitted to Computers and Electronics in Agriculture).
 
