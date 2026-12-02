@@ -1,6 +1,6 @@
 # Pulse classification: session confounds and field robustness
 
-Code for: Ingle, A., Ingle, N. *From the lab bench to the kitchen table: session confounds and field robustness in smartphone classification of five pulses* (submitted to Computers and Electronics in Agriculture).
+Code for: Ingle, A., Ingle, N. *Effect of background and photographing conditions on deep learning classification of five pulses.* (submitted to Computers and Electronics in Agriculture).
 
 Data (photographs and metadata): https://doi.org/10.5281/zenodo.24738771
 Archived copy of this code: [Zenodo DOI for code]
