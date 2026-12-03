@@ -1,9 +1,9 @@
 # Effect of background and photographing conditions on pulse classification
 
-Code for: Ingle, A., Ingle, N. *Effect of background and photographing conditions on deep learning classification of five pulses.* (submitted to Computers and Electronics in Agriculture).
+Code for: Ingle, A., Ingle, N. *Effect of background and photographing conditions on deep learning classification of five pulses.* (manuscript under review).
 
 Data (photographs and metadata): https://doi.org/10.5281/zenodo.24738771
-Archived copy of this code: [Zenodo DOI for code]
+Archived copy of this code: included in the Zenodo record above as `pulse-field-robustness_code.zip`.
 
 ## What is here
 
